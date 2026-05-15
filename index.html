@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Okta InsightStudio — Hackapalooza May '26</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy:      #00033E;
+      --blue300:   #0131FF;
+      --blue200:   #7398FF;
+      --blue400:   #001FA5;
+      --purple300: #9921FE;
+      --purple200: #BC6DFF;
+      --orange300: #FF6217;
+      --orange200: #FF9665;
+      --neutral100:#FBFBFA;
+      --neutral200:#ECE8E4;
+      --neutral300:#E0DAD2;
+      --black:     #000000;
+      --white:     #FFFFFF;
+      --grad-hero: linear-gradient(135deg,#00033E 0%,#0131FF 50%,#9921FE 80%,#FF6217 100%);
+      --grad-blue: linear-gradient(135deg,#0131FF 0%,#9921FE 100%);
+      --grad-dark: linear-gradient(135deg,#00033E 0%,#001FA5 60%,#0131FF 100%);
+    }
+    html,body{height:100%;font-family:'DM Sans',sans-serif;background:#111;}
+    .deck{width:100%;}
+    .slide{width:100vw;min-height:100vh;display:none;flex-direction:column;position:relative;overflow:hidden;}
+    .slide.active{display:flex;}
+    .slide-inner{width:100%;max-width:1440px;margin:0 auto;flex:1;display:flex;flex-direction:column;padding:52px 80px 70px;position:relative;z-index:2;}
+    .nav-bar{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:rgba(0,0,0,0.75);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.15);padding:8px 18px;border-radius:100px;z-index:1000;}
+    .nav-bar button{background:none;border:none;color:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;padding:5px 12px;border-radius:20px;transition:background 0.2s;}
+    .nav-bar button:hover{background:rgba(255,255,255,0.15);}
+    .slide-counter{color:rgba(255,255,255,0.5);font-size:12px;min-width:50px;text-align:center;}
+    .pdf-btn{border:1px solid rgba(255,255,255,0.3)!important;}
+    .okta-logo{display:flex;align-items:center;gap:10px;}
+    .okta-aura{width:34px;height:34px;}
+    .okta-wordmark{font-family:'DM Sans',sans-serif;font-weight:700;font-size:21px;letter-spacing:-0.5px;line-height:1;}
+    .slide-footer{display:flex;align-items:center;justify-content:space-between;padding:0 80px 20px;position:relative;z-index:2;font-size:10.5px;opacity:0.45;font-family:'DM Sans',sans-serif;}
+    /* themes */
+    .theme-gradient{background:var(--grad-hero);color:#fff;}
+    .theme-gradient .slide-footer{color:#fff;}
+    .theme-dark{background:var(--navy);color:#fff;}
+    .theme-dark .slide-footer{color:#fff;}
+    .theme-light{background:linear-gradient(140deg,#FBFBFA 60%,#FDF0EA 100%);color:var(--black);}
+    .theme-light .slide-footer{color:var(--black);}
+    .theme-white{background:#fff;color:var(--black);}
+    .theme-white .slide-footer{color:var(--black);}
+    /* type */
+    .eyebrow{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;opacity:0.65;margin-bottom:12px;}
+    h1.display{font-family:'Playfair Display',serif;font-size:clamp(48px,6vw,84px);font-weight:700;line-height:1.05;letter-spacing:-1px;}
+    h2.section-title{font-family:'Playfair Display',serif;font-size:clamp(30px,3.5vw,52px);font-weight:700;line-height:1.1;letter-spacing:-0.5px;margin-bottom:10px;}
+    h3.card-title{font-family:'DM Sans',sans-serif;font-size:17px;font-weight:700;margin-bottom:8px;}
+    p.sub{font-family:'DM Sans',sans-serif;font-size:17px;font-weight:400;line-height:1.6;opacity:0.7;max-width:720px;}
+    p.body{font-family:'DM Sans',sans-serif;font-size:14px;font-weight:400;line-height:1.65;opacity:0.75;}
+    /* layout */
+    .cols-2{display:grid;grid-template-columns:1fr 1fr;gap:40px;}
+    .cols-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;}
+    .flex-col{display:flex;flex-direction:column;}
+    .gap-8{gap:8px;}.gap-12{gap:12px;}.gap-16{gap:16px;}.gap-20{gap:20px;}.gap-24{gap:24px;}.gap-32{gap:32px;}.gap-40{gap:40px;}
+    .mt-auto{margin-top:auto;}
+    .mt-16{margin-top:16px;}.mt-24{margin-top:24px;}.mt-32{margin-top:32px;}.mt-40{margin-top:40px;}
+    .mb-8{margin-bottom:8px;}.mb-12{margin-bottom:12px;}.mb-16{margin-bottom:16px;}.mb-24{margin-bottom:24px;}.mb-32{margin-bottom:32px;}.mb-40{margin-bottom:40px;}
+    .divider{width:100%;height:1px;background:currentColor;opacity:0.12;margin:12px 0;}
+    /* components */
+    .card{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:28px;}
+    .card-light{background:#fff;border:1px solid var(--neutral300);border-radius:18px;padding:28px;}
+    .card-blue{background:var(--blue300);border-radius:18px;padding:28px;color:#fff;}
+    .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.5px;padding:5px 14px;border-radius:100px;}
+    .tag-orange{background:var(--orange300);color:#fff;}
+    .tag-blue{background:rgba(115,152,255,0.2);border:1px solid var(--blue200);color:var(--blue200);}
+    .big-stat{font-family:'Playfair Display',serif;font-size:clamp(56px,7vw,110px);font-weight:700;line-height:1;letter-spacing:-2px;}
+    .team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;}
+    .team-member{display:flex;flex-direction:column;gap:4px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.18);}
+    .team-name{font-weight:700;font-size:15px;}
+    .team-title{font-size:12px;opacity:0.55;}
+    /* compare table */
+    .compare-table{width:100%;border-collapse:collapse;}
+    .compare-table th{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:10px 18px;text-align:left;opacity:0.55;border-bottom:1px solid rgba(255,255,255,0.15);}
+    .compare-table td{padding:13px 18px;font-size:14px;border-bottom:1px solid rgba(255,255,255,0.07);vertical-align:middle;}
+    .compare-table tr:last-child td{border-bottom:none;}
+    .compare-table .col-bad{opacity:0.38;}
+    .compare-table .col-good{font-weight:600;}
+    .compare-table .check{color:var(--orange300);font-size:16px;margin-right:7px;}
+    .compare-table .cross{opacity:0.3;font-size:14px;margin-right:7px;}
+    .theme-light .compare-table th{border-bottom-color:rgba(0,0,0,0.12);}
+    .theme-light .compare-table td{border-bottom-color:rgba(0,0,0,0.07);}
+    .team-photo{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--blue300),var(--purple300));display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;margin:0 auto 10px;border:3px solid rgba(255,255,255,0.3);}
+    .team-member-v2{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;}
+    /* price table */
+    .price-table{width:100%;border-collapse:collapse;border-radius:12px;overflow:hidden;}
+    .price-table th{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:10px 14px;text-align:left;color:#fff;background:var(--blue300);}
+    .price-table td{padding:11px 14px;font-size:14px;border-bottom:1px solid var(--neutral300);}
+    .price-table tr:last-child td{border-bottom:none;}
+    .price-table .highlight-row td{background:rgba(1,49,255,0.05);font-weight:600;}
+    /* flywheel */
+    .flywheel-wrap{position:relative;height:340px;display:flex;align-items:center;justify-content:center;}
+    .flywheel-ring{position:absolute;width:300px;height:300px;border-radius:50%;border:2px dashed rgba(1,49,255,0.22);}
+    .flywheel-center{position:absolute;width:118px;height:118px;border-radius:50%;background:var(--blue300);display:flex;align-items:center;justify-content:center;text-align:center;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;color:#fff;box-shadow:0 0 50px rgba(1,49,255,0.4),0 0 100px rgba(1,49,255,0.12);line-height:1.3;padding:10px;z-index:2;}
+    .fw-node{position:absolute;width:96px;text-align:center;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;line-height:1.35;}
+    .fw-node .ico{font-size:18px;display:block;margin-bottom:3px;}
+    /* mockup commons */
+    .mock-browser{background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--neutral300);box-shadow:0 16px 48px rgba(0,0,0,0.13);}
+    .mock-bar{background:#f4f4f4;border-bottom:1px solid #e0e0e0;padding:10px 16px;display:flex;align-items:center;gap:6px;}
+    .mock-dot{width:9px;height:9px;border-radius:50%;}
+    .mock-title{margin-left:8px;font-size:12px;font-weight:600;color:#333;}
+    /* dashboard */
+    .dash-body{padding:16px;display:flex;flex-direction:column;gap:9px;}
+    .dash-row{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:#f7f9ff;border-radius:8px;border:1px solid #e4eaff;}
+    .dash-badge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:100px;}
+    .risk-high{background:#fee2e2;color:#dc2626;}
+    .risk-med{background:#fff7ed;color:#c2410c;}
+    .risk-low{background:#f0fdf4;color:#15803d;}
+    .dash-action{font-size:11px;font-weight:600;color:#fff;background:var(--blue300);padding:4px 11px;border-radius:100px;}
+    /* checklist */
+    .check-item{display:flex;gap:8px;align-items:flex-start;margin-bottom:5px;font-size:11.5px;color:#6b7280;line-height:1.5;}
+    .check-ico{color:#16a34a;font-size:13px;flex-shrink:0;margin-top:1px;}
+    .check-section{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#9ca3af;margin:10px 0 5px;}
+    /* scope tag */
+    .scope-tag{display:inline-flex;align-items:center;gap:4px;background:#f0f4ff;border:1px solid #c5d3ff;color:var(--blue400);font-size:10.5px;padding:3px 9px;border-radius:5px;font-family:'DM Sans',monospace;margin:3px 2px;}
+    /* credit row */
+    .credit-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f0f0f0;font-size:13px;}
+    .credit-row:last-child{border-bottom:none;}
+    .credit-pill{font-size:10px;font-weight:700;color:#fff;padding:3px 10px;border-radius:100px;}
+    /* tier row */
+    .tier-row{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;border-radius:7px;margin-bottom:3px;font-size:13px;}
+    /* icon grid */
+    .icon-tile{width:68px;text-align:center;padding:10px 4px;border-radius:10px;border:1px solid #e5e7eb;background:#fff;cursor:default;}
+    .icon-tile.sel{background:#e8f0ff;border-color:var(--blue300);}
+    .icon-tile .ico{font-size:18px;display:block;margin-bottom:4px;}
+    .icon-tile .lbl{font-size:7.5px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:#9ca3af;}
+    .icon-tile.sel .lbl{color:var(--blue300);}
+    /* component row */
+    .comp-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #e8ecff;border-radius:8px;margin-bottom:5px;background:#fff;}
+    .comp-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+    /* report type card */
+    .rtype{border-radius:10px;padding:14px;text-align:center;cursor:default;}
+    .rtype.sel{border:2px solid var(--blue300);background:#f0f4ff;}
+    .rtype.unsel{border:1px solid #e5e7eb;background:#fff;}
+    @media print{.nav-bar{display:none;}.slide{display:flex!important;page-break-after:always;min-height:100vh;}}
+    @media(max-width:900px){.slide-inner{padding:36px 28px 56px;}.cols-2,.cols-3,.team-grid{grid-template-columns:1fr;}.slide-footer{padding:0 28px 14px;}}
+  </style>
+</head>
+<body>
+<div class="deck" id="deck">
+  <!-- SLIDE 1 TITLE -->
+  <div class="slide theme-gradient active" id="slide-1">
+    <div class="slide-inner flex-col">
+      <!-- split header: aura left, okta wordmark right -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;">
+        <svg class="okta-aura" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g opacity="0.9">
+    <rect x="47" y="2" width="6" height="18" rx="3" fill="white"/>
+    <rect x="47" y="80" width="6" height="18" rx="3" fill="white"/>
+    <rect x="2" y="47" width="18" height="6" rx="3" fill="white"/>
+    <rect x="80" y="47" width="18" height="6" rx="3" fill="white"/>
+    <rect x="18.5" y="10" width="6" height="18" rx="3" fill="white" transform="rotate(-45 18.5 10)"/>
+    <rect x="63" y="73" width="6" height="18" rx="3" fill="white" transform="rotate(-45 63 73)"/>
+    <rect x="10" y="63" width="6" height="18" rx="3" fill="white" transform="rotate(45 10 63)"/>
+    <rect x="73" y="18" width="6" height="18" rx="3" fill="white" transform="rotate(45 73 18)"/>
+    <rect x="5.5" y="31" width="6" height="18" rx="3" fill="white" transform="rotate(-20 5.5 31)"/>
+    <rect x="76" y="58" width="6" height="18" rx="3" fill="white" transform="rotate(-20 76 58)"/>
+    <rect x="31" y="5.5" width="6" height="18" rx="3" fill="white" transform="rotate(20 31 5.5)"/>
+    <rect x="58" y="76" width="6" height="18" rx="3" fill="white" transform="rotate(20 58 76)"/>
+    <rect x="5.5" y="58" width="6" height="18" rx="3" fill="white" transform="rotate(20 5.5 58)"/>
+    <rect x="76" y="31" width="6" height="18" rx="3" fill="white" transform="rotate(40 79 40)"/>
+    <rect x="58" y="5.5" width="6" height="18" rx="3" fill="white" transform="rotate(-20 58 5.5)"/>
+    <rect x="31" y="76" width="6" height="18" rx="3" fill="white" transform="rotate(-40 34 85)"/>
+  </g>
+</svg>
+        <span class="okta-wordmark" style="color:#fff;">okta</span>
+      </div>
+      <!-- center content -->
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;max-width:900px;">
+        <div class="tag tag-orange mb-24" style="align-self:flex-start;">Hackapalooza &middot; May &#39;26</div>
+        <h1 class="display mb-16" style="color:#fff;">Okta InsightStudio</h1>
+        <p style="font-size:26px;font-weight:300;color:rgba(255,255,255,0.8);letter-spacing:-0.3px;line-height:1.4;margin-bottom:40px;">Browser&#8211;Native Community Analytics Hub</p>
+        <!-- team members with circular photo placeholders -->
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px;max-width:700px;">
+          <div class="team-member-v2">
+            <div class="team-photo">BK</div>
+            <div class="team-name" style="color:#fff;font-size:14px;">Brian Kaplan</div>
+            <div class="team-title" style="color:rgba(255,255,255,0.55);font-size:11px;">Sr. Customer Success Executive</div>
+          </div>
+          <div class="team-member-v2">
+            <div class="team-photo">BP</div>
+            <div class="team-name" style="color:#fff;font-size:14px;">Bo Przybyla</div>
+            <div class="team-title" style="color:rgba(255,255,255,0.55);font-size:11px;">Sr. Customer Success Executive</div>
+          </div>
+          <div class="team-member-v2">
+            <div class="team-photo">CE</div>
+            <div class="team-name" style="color:#fff;font-size:14px;">Charles Evanson</div>
+            <div class="team-title" style="color:rgba(255,255,255,0.55);font-size:11px;">Customer Success Executive</div>
+          </div>
+          <div class="team-member-v2">
+            <div class="team-photo">EW</div>
+            <div class="team-name" style="color:#fff;font-size:14px;">Evan Williams</div>
+            <div class="team-title" style="color:rgba(255,255,255,0.55);font-size:11px;">Sr. Customer Success Manager</div>
+          </div>
+        </div>
+      </div>
+    </div>
+        <div class="slide-footer">
+      <span>&#169; Okta, Inc. and/or its affiliates. For Okta internal use only.</span>
+      <span>DATA CLASSIFICATION: OKTA, INC. CONFIDENTIAL</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 THREE PILLARS -->
+  <div class="slide theme-light" id="slide-2">
+    <div class="slide-inner flex-col">
+      <div class="eyebrow" style="color:var(--blue300);">Why We Built This</div>
+      <h2 class="section-title mb-8">Browser-Native Community Analytics Hub</h2>
+      <p class="sub mb-32">Three capabilities that together create something no point solution can match.</p>
+      <div class="divider mb-32"></div>
+      <div class="cols-3" style="flex:1;align-items:stretch;">
+
+        <!-- Card 1 Community Driven -->
+        <div style="background:#fff;border:1px solid #e0ddd8;border-top:4px solid var(--blue300);border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:16px;">
+          <div class="eyebrow" style="color:var(--blue300);margin-bottom:0;">Community-Driven</div>
+          <h3 class="card-title" style="color:var(--navy);font-size:19px;">Community-Driven</h3>
+          <p class="body">Closes the gap on Okta&#39;s most-voted reporting idea. Ready-to-run dashboards for MFA posture, threat detection, NHI auditing, and more &mdash; installed in one click.</p>
+          <div style="margin-top:auto;background:#e8f0ff;border:1px solid #c5d3ff;border-radius:12px;padding:16px;">
+            <div style="font-family:'Playfair Display',serif;font-size:44px;font-weight:700;color:var(--blue300);line-height:1;">433</div>
+            <div style="font-size:12px;font-weight:700;color:var(--blue300);margin-top:4px;">Okta Customer Idea Votes for Custom Reporting</div>
+          </div>
+        </div>
+
+        <!-- Card 2 Zero Code -->
+        <div style="background:#fff;border:1px solid #e0ddd8;border-top:4px solid var(--purple300);border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:16px;">
+          <div class="eyebrow" style="color:var(--purple300);margin-bottom:0;">Zero-Code AI Builder</div>
+          <h3 class="card-title" style="color:var(--navy);font-size:19px;">Zero-Code AI Builder</h3>
+          <p class="body">Describe your report in plain English. Claude AI generates the full configuration instantly. Non-technical admins ship production-quality dashboards in minutes &mdash; no React, no API docs, no DevOps.</p>
+          <div style="margin-top:auto;background:#f5e8ff;border:1px solid #e0c0ff;border-radius:12px;padding:16px;">
+            <div style="font-size:13px;font-weight:700;color:var(--purple300);line-height:1.5;">Empower Non-technical Admins to Build and Share with the Community</div>
+          </div>
+        </div>
+
+        <!-- Card 3 Competitive Parity -->
+        <div style="background:#fff;border:1px solid #e0ddd8;border-top:4px solid var(--orange300);border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:16px;">
+          <div class="eyebrow" style="color:var(--orange300);margin-bottom:0;">Competitive Parity</div>
+          <h3 class="card-title" style="color:var(--navy);font-size:19px;">Competitive Parity</h3>
+          <p class="body">Matches the reporting depth of Microsoft Entra ID and SailPoint &mdash; purpose-built for Okta&#39;s API surface and designed to run entirely in the browser with zero infrastructure.</p>
+          <div style="margin-top:auto;background:#fff3e8;border:1px solid #ffd0b0;border-radius:12px;padding:16px;">
+            <div style="font-size:12px;font-weight:700;color:var(--orange300);">Matches: Microsoft Entra ID &middot; SailPoint &middot; CrowdStrike</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+        <div class="slide-footer">
+      <span>&#169; Okta, Inc. and/or its affiliates. For Okta internal use only.</span>
+      <span>DATA CLASSIFICATION: OKTA, INC. CONFIDENTIAL</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 MARKETPLACE -->
+  <div class="slide theme-light" id="slide-3">
+    <div class="slide-inner flex-col">
+      <div class="eyebrow" style="color:var(--blue300);">The Big Idea</div>
+      <h2 class="section-title mb-8">InsightStudio isn&#39;t a report. It&#39;s a marketplace.</h2>
+      <p style="font-size:16px;color:var(--navy);opacity:0.7;margin-bottom:24px;"><strong style="color:var(--navy);font-weight:700;">One point solution solves one problem.</strong> A platform solves every problem &mdash; including ones you haven&#39;t thought of yet.</p>
+      <div class="divider mb-28"></div>
+      <table class="compare-table" style="flex:1;">
+        <thead>
+          <tr>
+            <th style="width:13%;">&nbsp;</th>
+            <th>Native Okta Reporting</th>
+            <th style="color:var(--blue300);">InsightStudio Platform</th>
+          </tr>
+        </thead>
+        <tbody style="color:var(--navy);">
+          <tr>
+            <td style="font-weight:700;font-size:12px;opacity:0.5;text-transform:uppercase;letter-spacing:1px;">Scope</td>
+            <td class="col-bad"><span class="cross">&mdash;</span>Fixed dashboards, limited to what Okta ships</td>
+            <td class="col-good"><span class="check">&#10022;</span>Any report, any data, built by anyone in the community</td>
+          </tr>
+          <tr>
+            <td style="font-weight:700;font-size:12px;opacity:0.5;text-transform:uppercase;letter-spacing:1px;">Speed</td>
+            <td class="col-bad"><span class="cross">&mdash;</span>Ideas and Roadmap &mdash; Sometimes Slow Report Generation</td>
+            <td class="col-good"><span class="check">&#10022;</span>Real-time Okta API queries, live data, shipped today</td>
+          </tr>
+          <tr>
+            <td style="font-weight:700;font-size:12px;opacity:0.5;text-transform:uppercase;letter-spacing:1px;">Who Builds</td>
+            <td class="col-bad"><span class="cross">&mdash;</span>One product team with finite bandwidth</td>
+            <td class="col-good"><span class="check">&#10022;</span>Every Okta admin and developer on the planet</td>
+          </tr>
+          <tr>
+            <td style="font-weight:700;font-size:12px;opacity:0.5;text-transform:uppercase;letter-spacing:1px;">Actions</td>
+            <td class="col-bad"><span class="cross">&mdash;</span>Read-only. Export to CSV and then manual work.</td>
+            <td class="col-good"><span class="check">&#10022;</span>One-click Suspend, Revoke, Deprovision from the dashboard</td>
+          </tr>
+          <tr>
+            <td style="font-weight:700;font-size:12px;opacity:0.5;text-transform:uppercase;letter-spacing:1px;">Infrastructure</td>
+            <td class="col-bad"><span class="cross">&mdash;</span>Requires scripts, SIEM tools, or Workflows workarounds</td>
+            <td class="col-good"><span class="check">&#10022;</span>Zero infrastructure. Runs entirely in the browser.</td>
+          </tr>
+          <tr>
+            <td style="font-weight:700;font-size:12px;opacity:0.5;text-transform:uppercase;letter-spacing:1px;">Distribution</td>
+            <td class="col-bad"><span class="cross">&mdash;</span>Only available in your org</td>
+            <td class="col-good"><span class="check">&#10022;</span>Publish once, install to 10,000+ orgs in one click</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+        <div class="slide-footer">
+      <span>&#169; Okta, Inc. and/or its affiliates. For Okta internal use only.</span>
+      <span>DATA CLASSIFICATION: OKTA, INC. CONFIDENTIAL</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 FLYWHEEL -->
+  <div class="slide theme-light" id="slide-4">
+    <div class="slide-inner flex-col">
+      <div class="eyebrow" style="color:var(--blue300);">Network Effects</div>
+      <h2 class="section-title mb-8">The community flywheel.</h2>
+      <p class="sub mb-28">Every report shared makes the entire platform more valuable. User Built &ndash; Brand Amplified.</p>
+      <div class="divider mb-28"></div>
+      <div class="cols-2 gap-40" style="flex:1;align-items:center;">
+
+        <!-- Flywheel -->
+        <div class="flywheel-wrap">
+          <div class="flywheel-ring"></div>
+          <div class="flywheel-center">Community<br>Grows</div>
+          <!-- top -->
+          <div class="fw-node" style="top:calc(50% - 198px);left:calc(50% - 48px);color:var(--navy);">
+            <span class="ico">&#128269;</span>Admin has<br>a gap
+          </div>
+          <!-- top-right -->
+          <div class="fw-node" style="top:calc(50% - 98px);left:calc(50% + 104px);color:var(--blue300);">
+            <span class="ico">&#128172;</span>Describes in<br>plain English
+          </div>
+          <!-- bottom-right -->
+          <div class="fw-node" style="top:calc(50% + 46px);left:calc(50% + 104px);color:var(--purple300);">
+            <span class="ico">&#9889;</span>Claude<br>builds it
+          </div>
+          <!-- bottom -->
+          <div class="fw-node" style="top:calc(50% + 148px);left:calc(50% - 48px);color:var(--orange300);">
+            <span class="ico">&#128640;</span>Published to<br>marketplace
+          </div>
+          <!-- bottom-left -->
+          <div class="fw-node" style="top:calc(50% + 46px);left:calc(50% - 200px);color:var(--orange200);">
+            <span class="ico">&#128230;</span>Others<br>install it
+          </div>
+          <!-- top-left -->
+          <div class="fw-node" style="top:calc(50% - 98px);left:calc(50% - 200px);color:var(--blue200);">
+            <span class="ico">&#9999;</span>Improved &amp;<br>shared again
+          </div>
+        </div>
+
+        <!-- Card -->
+        <div style="background:#fff;border:2px solid var(--blue300);border-radius:20px;padding:36px;display:flex;flex-direction:column;gap:18px;">
+          <div>
+            <p style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--navy);margin-bottom:4px;">A Top-Voted Okta Idea.</p>
+            <p style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--blue300);">Answered. Definitely.</p>
+          </div>
+          <div style="height:1px;background:rgba(1,49,255,0.15);"></div>
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div style="display:flex;gap:14px;align-items:flex-start;">
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--blue300);margin-top:5px;flex-shrink:0;"></div>
+              <div><strong style="font-size:14px;color:var(--navy);">Marketplace of community reports</strong><br><span style="font-size:13px;color:#6b7280;line-height:1.55;">Browse, install, and upvote reports built by real Okta admins.</span></div>
+            </div>
+            <div style="display:flex;gap:14px;align-items:flex-start;">
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--purple300);margin-top:5px;flex-shrink:0;"></div>
+              <div><strong style="font-size:14px;color:var(--navy);">Zero code, infinite scope</strong><br><span style="font-size:13px;color:#6b7280;line-height:1.55;">AI generates full-stack React reports from plain English.</span></div>
+            </div>
+            <div style="display:flex;gap:14px;align-items:flex-start;">
+              <div style="width:8px;height:8px;border-radius:50%;background:var(--orange300);margin-top:5px;flex-shrink:0;"></div>
+              <div><strong style="font-size:14px;color:var(--navy);">Brand amplification</strong><br><span style="font-size:13px;color:#6b7280;line-height:1.55;">Okta becomes the platform developers extend &mdash; just like the OIN.</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+        <div class="slide-footer">
+      <span>&#169; Okta, Inc. and/or its affiliates. For Okta internal use only.</span>
+      <span>DATA CLASSIFICATION: OKTA, INC. CONFIDENTIAL</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 5 ENTERPRISE ANALYTICS -->
+  <div class="slide theme-light" id="slide-5">
+    <div class="slide-inner flex-col">
+      <div class="eyebrow" style="color:var(--blue300);">Competitive Advantage</div>
+      <h2 class="section-title mb-8">Enterprise Grade Analytics &ndash; Beyond Competitive Parity.</h2>
+      <p class="sub mb-28">The depth of SailPoint and Microsoft Entra ID &mdash; without the enterprise price tag.</p>
+      <div class="divider mb-28"></div>
+      <div class="cols-2 gap-32" style="flex:1;align-items:stretch;">
+
+        <!-- Left: comparison table card -->
+        <div style="background:#fff;border:2px solid var(--blue300);border-radius:20px;padding:28px;display:flex;flex-direction:column;">
+          <h3 style="font-family:'DM Sans',sans-serif;font-size:18px;font-weight:700;color:var(--navy);margin-bottom:20px;">Heavyweight Insights,<br>Lightweight Infrastructure</h3>
+          <table style="width:100%;border-collapse:collapse;flex:1;">
+            <thead>
+              <tr style="background:#f0f4ff;">
+                <th style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:9px 14px;text-align:left;color:#6b7280;">Capability</th>
+                <th style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:9px 14px;text-align:center;color:var(--blue300);">InsightStudio</th>
+                <th style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:9px 14px;text-align:center;color:#6b7280;">Competitors</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid #e8ecff;">
+                <td style="padding:10px 14px;font-size:13px;color:#374151;">User Lifecycle Analytics</td>
+                <td style="padding:10px 14px;font-size:12px;font-weight:700;color:#16a34a;text-align:center;">&#10003; Full history</td>
+                <td style="padding:10px 14px;font-size:12px;color:#6b7280;text-align:center;">&#10003; Export only</td>
+              </tr>
+              <tr style="border-bottom:1px solid #e8ecff;background:#f8f9ff;">
+                <td style="padding:10px 14px;font-size:13px;color:#374151;">Dormant Account Detection</td>
+                <td style="padding:10px 14px;font-size:12px;font-weight:700;color:#16a34a;text-align:center;">&#10003; Live + alertable</td>
+                <td style="padding:10px 14px;font-size:12px;color:#c2410c;text-align:center;">~ Limited</td>
+              </tr>
+              <tr style="border-bottom:1px solid #e8ecff;">
+                <td style="padding:10px 14px;font-size:13px;color:#374151;">Group Membership Drift</td>
+                <td style="padding:10px 14px;font-size:12px;font-weight:700;color:#16a34a;text-align:center;">&#10003; AI-generated</td>
+                <td style="padding:10px 14px;font-size:12px;color:#dc2626;text-align:center;">&#10007; Manual query</td>
+              </tr>
+              <tr style="border-bottom:1px solid #e8ecff;background:#f8f9ff;">
+                <td style="padding:10px 14px;font-size:13px;color:#374151;">MFA Coverage Gaps</td>
+                <td style="padding:10px 14px;font-size:12px;font-weight:700;color:#16a34a;text-align:center;">&#10003; Real-time</td>
+                <td style="padding:10px 14px;font-size:12px;color:#6b7280;text-align:center;">&#10003; Dashboard only</td>
+              </tr>
+              <tr>
+                <td style="padding:10px 14px;font-size:13px;color:#374151;">Privileged Access Reports</td>
+                <td style="padding:10px 14px;font-size:12px;font-weight:700;color:#16a34a;text-align:center;">&#10003; Community</td>
+                <td style="padding:10px 14px;font-size:12px;color:#6b7280;text-align:center;">&#10003; Static templates</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Right: beyond dashboards -->
+        <div style="background:#fff;border:2px solid var(--purple300);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:16px;">
+          <h3 style="font-family:'DM Sans',sans-serif;font-size:18px;font-weight:700;color:var(--navy);">Beyond Dashboards</h3>
+          <p style="font-size:13px;color:#6b7280;line-height:1.6;">Traditional BI tools give you a view. InsightStudio gives you an action.</p>
+          <div class="cols-2" style="gap:14px;flex:1;align-items:stretch;">
+            <div style="background:#f5f0ff;border:1px solid #e0c0ff;border-radius:14px;padding:18px;">
+              <div style="font-size:13px;font-weight:700;color:var(--purple300);margin-bottom:12px;">Power BI / Tableau</div>
+              <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;">
+                <li style="font-size:12px;color:#4b5563;display:flex;gap:6px;"><span style="color:var(--purple300);">&#8226;</span>Static snapshots</li>
+                <li style="font-size:12px;color:#4b5563;display:flex;gap:6px;"><span style="color:var(--purple300);">&#8226;</span>Requires data export</li>
+                <li style="font-size:12px;color:#4b5563;display:flex;gap:6px;"><span style="color:var(--purple300);">&#8226;</span>No Okta-native actions</li>
+              </ul>
+            </div>
+            <div style="background:#f0f4ff;border:1px solid #c5d3ff;border-radius:14px;padding:18px;">
+              <div style="font-size:13px;font-weight:700;color:var(--blue300);margin-bottom:12px;">InsightStudio</div>
+              <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;">
+                <li style="font-size:12px;color:#1e3a8a;font-weight:500;display:flex;gap:6px;"><span style="color:var(--blue300);">&#8226;</span>Live tenant data</li>
+                <li style="font-size:12px;color:#1e3a8a;font-weight:500;display:flex;gap:6px;"><span style="color:var(--blue300);">&#8226;</span>Inline actions (suspend, reset)</li>
+                <li style="font-size:12px;color:#1e3a8a;font-weight:500;display:flex;gap:6px;"><span style="color:var(--blue300);">&#8226;</span>AI-generated, community-curated</li>
+              </ul>
+            </div>
+          </div>
+          <div style="background:#fff5ee;border:1px solid #ffd0b0;border-radius:12px;padding:14px;">
+            <span style="font-size:13px;font-weight:600;color:var(--orange300);">&#10022; Zero infrastructure &mdash; runs entirely in the browser. No SIEM. No Workflows. No DevOps.</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+        <div class="slide-footer">
+      <span>&#169; Okta, Inc. and/or its affiliates. For Okta internal use only.</span>
+      <span>DATA CLASSIFICATION: OKTA, INC. CONFIDENTIAL</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 6 COST -->
+  <div class="slide theme-white" id="slide-6">
+    <div class="slide-inner flex-col">
+      <div class="eyebrow" style="color:var(--blue300);">Economics</div>
+      <h2 class="section-title mb-8">Massive scale. Minimal cost.</h2>
+      <p class="sub mb-8">Claude Haiku is the default model &mdash; optimal cost-to-quality for report generation. Prompt caching compounds savings.</p>
+      <div class="divider mb-28"></div>
+      <div class="cols-2 gap-48" style="flex:1;align-items:start;">
+
+        <!-- Left -->
+        <div class="flex-col gap-24">
+          <table class="price-table">
+            <thead><tr>
+              <th>Model</th><th>Input Price</th><th>Output Price</th><th>Reports / $20</th>
+            </tr></thead>
+            <tbody>
+              <tr class="highlight-row">
+                <td>Claude Haiku 4.5</td><td>$1 / MTok</td><td>$5 / MTok</td>
+                <td style="color:var(--blue300);font-weight:700;">37,000+</td>
+              </tr>
+              <tr>
+                <td>Claude Sonnet 4.6</td><td>$3 / MTok</td><td>$15 / MTok</td><td>~12,000</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="background:#f0f4ff;border:1px solid #c5d3ff;border-radius:14px;padding:20px;">
+            <div style="font-size:11px;font-weight:700;color:var(--blue300);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">How the math works</div>
+            <ul style="list-style:none;display:flex;flex-direction:column;gap:9px;">
+              <li style="font-size:14px;color:#333;display:flex;gap:8px;"><span style="color:var(--blue300);">&#10022;</span>Simple report (700 inbound / 400 outbound tokens): <strong>$0.000535 each</strong></li>
+              <li style="font-size:14px;color:#333;display:flex;gap:8px;"><span style="color:var(--blue300);">&#10022;</span>Complex report (807 inbound / 955 outbound tokens): <strong>$0.006 each</strong></li>
+              <li style="font-size:14px;color:#333;display:flex;gap:8px;"><span style="color:var(--blue300);">&#10022;</span>Prompt caching cuts repeat costs by up to 90%</li>
+              <li style="font-size:14px;color:#333;display:flex;gap:8px;"><span style="color:var(--blue300);">&#10022;</span>Community sharing = one generation, thousands of installs</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Right -->
+        <div class="flex-col gap-20">
+          <div class="card-blue" style="padding:36px;border-radius:20px;">
+            <div style="font-family:'Playfair Display',serif;font-size:76px;font-weight:700;color:#fff;line-height:1;">37k+</div>
+            <div style="font-size:15px;color:rgba(255,255,255,0.8);margin-top:8px;">simple reports for $20<br>using Claude Haiku</div>
+          </div>
+          <div class="card-light" style="padding:24px;">
+            <div style="font-weight:700;font-size:14px;color:var(--navy);margin-bottom:14px;">Monetization Path</div>
+            <div style="display:flex;flex-direction:column;gap:2px;">
+              <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eee;">
+                <span style="background:#16a34a;color:#fff;font-size:9px;font-weight:700;padding:3px 8px;border-radius:4px;min-width:32px;text-align:center;">FREE</span>
+                <span style="font-size:13px;color:#374151;">Community reports, unlimited installs</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eee;">
+                <span style="background:var(--blue300);color:#fff;font-size:9px;font-weight:700;padding:3px 8px;border-radius:4px;min-width:32px;text-align:center;">PRO</span>
+                <span style="font-size:13px;color:#374151;">Custom AI generations + advanced filters</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;padding:10px 0;">
+                <span style="background:var(--purple300);color:#fff;font-size:9px;font-weight:700;padding:3px 8px;border-radius:4px;min-width:32px;text-align:center;">ENT</span>
+                <span style="font-size:13px;color:#374151;">Private marketplace, org-wide SSO install</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+        <div class="slide-footer">
+      <span>&#169; Okta, Inc. and/or its affiliates. For Okta internal use only.</span>
+      <span>DATA CLASSIFICATION: OKTA, INC. CONFIDENTIAL</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 7 SECURITY / RATE LIMITING -->
+  <div class="slide theme-light" id="slide-7">
+    <div class="slide-inner flex-col">
+      <div class="eyebrow" style="color:var(--blue300);">Trust &amp; Safety</div>
+      <h2 class="section-title mb-8">Built in Security and Strict Rate Limiting</h2>
+      <p class="sub mb-8">Rate Limit aware, Smart pacing, Automatic pausing, and A Built-In Safety Buffer</p>
+      <p style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--blue300);font-style:italic;margin-bottom:28px;">Query your entire Okta org with confidence, not caution</p>
+      <div class="divider mb-28"></div>
+      <div class="cols-2 gap-16" style="flex:1;align-content:start;">
+
+        <div style="display:flex;align-items:flex-start;gap:14px;background:#fff;border:1px solid var(--neutral300);border-radius:14px;padding:18px;">
+          <div style="width:36px;height:36px;border-radius:50%;background:var(--blue300);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;">&#9679;</div>
+          <div><div style="font-weight:700;font-size:14px;color:var(--navy);margin-bottom:4px;">Cache-First Architecture</div><div style="font-size:12px;color:#6b7280;line-height:1.5;">Responses cached locally; subsequent runs skip API calls entirely.</div></div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:14px;background:#fff;border:1px solid var(--neutral300);border-radius:14px;padding:18px;">
+          <div style="width:36px;height:36px;border-radius:50%;background:var(--orange300);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;">&#9679;</div>
+          <div><div style="font-weight:700;font-size:14px;color:var(--navy);margin-bottom:4px;">Anti-Burst Throttle</div><div style="font-size:12px;color:#6b7280;line-height:1.5;">Smooths concurrent requests to stay within per-second limits.</div></div>
+        </div>
+
+        <div style="display:flex;align-items:flex-start;gap:14px;background:#fff;border:1px solid var(--neutral300);border-radius:14px;padding:18px;">
+          <div style="width:36px;height:36px;border-radius:50%;background:var(--blue300);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;">&#9679;</div>
+          <div><div style="font-weight:700;font-size:14px;color:var(--navy);margin-bottom:4px;">Rate Limit Awareness</div><div style="font-size:12px;color:#6b7280;line-height:1.5;">Reads x-rate-limit-remaining headers before and during every scan.</div></div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:14px;background:#fff;border:1px solid var(--neutral300);border-radius:14px;padding:18px;">
+          <div style="width:36px;height:36px;border-radius:50%;background:var(--orange300);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;">&#9679;</div>
+          <div><div style="font-weight:700;font-size:14px;color:var(--navy);margin-bottom:4px;">Batch Concurrency Control</div><div style="font-size:12px;color:#6b7280;line-height:1.5;">Limits parallel API calls to prevent instantaneous bucket drain.</div></div>
+        </div>
+
+        <div style="display:flex;align-items:flex-start;gap:14px;background:#fff;border:1px solid var(--neutral300);border-radius:14px;padding:18px;">
+          <div style="width:36px;height:36px;border-radius:50%;background:var(--blue300);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;">&#9679;</div>
+          <div><div style="font-weight:700;font-size:14px;color:var(--navy);margin-bottom:4px;">Pre-Flight Preview</div><div style="font-size:12px;color:#6b7280;line-height:1.5;">Calculates estimated call count and time before any data is pulled.</div></div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:14px;background:#fff;border:1px solid var(--neutral300);border-radius:14px;padding:18px;">
+          <div style="width:36px;height:36px;border-radius:50%;background:var(--purple300);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;">&#9679;</div>
+          <div><div style="font-weight:700;font-size:14px;color:var(--navy);margin-bottom:4px;">Incremental Scan Pattern</div><div style="font-size:12px;color:#6b7280;line-height:1.5;">After first scan, only new users and changed records are re-fetched.</div></div>
+        </div>
+
+        <div style="display:flex;align-items:flex-start;gap:14px;background:#fff;border:1px solid var(--neutral300);border-radius:14px;padding:18px;">
+          <div style="width:36px;height:36px;border-radius:50%;background:var(--blue300);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;">&#9679;</div>
+          <div><div style="font-weight:700;font-size:14px;color:var(--navy);margin-bottom:4px;">20% Rate Limit Safety Reserve</div><div style="font-size:12px;color:#6b7280;line-height:1.5;">Never consumes more than 80% of any rate limit bucket.</div></div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:14px;background:#fff;border:1px solid var(--neutral300);border-radius:14px;padding:18px;">
+          <div style="width:36px;height:36px;border-radius:50%;background:var(--purple300);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;">&#9679;</div>
+          <div><div style="font-weight:700;font-size:14px;color:var(--navy);margin-bottom:4px;">Peak Consumption Audit</div><div style="font-size:12px;color:#6b7280;line-height:1.5;">Live dashboard shows real-time API budget usage per endpoint.</div></div>
+        </div>
+
+        <div style="display:flex;align-items:flex-start;gap:14px;background:#fff;border:1px solid var(--neutral300);border-radius:14px;padding:18px;">
+          <div style="width:36px;height:36px;border-radius:50%;background:var(--orange300);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;">&#9679;</div>
+          <div><div style="font-weight:700;font-size:14px;color:var(--navy);margin-bottom:4px;">Retry Logic with Exponential Backoff</div><div style="font-size:12px;color:#6b7280;line-height:1.5;">Handles transient 5xx errors without burning extra quota.</div></div>
+        </div>
+        <!-- empty placeholder to keep grid even -->
+        <div></div>
+
+      </div>
+    </div>
+        <div class="slide-footer">
+      <span>&#169; Okta, Inc. and/or its affiliates. For Okta internal use only.</span>
+      <span>DATA CLASSIFICATION: OKTA, INC. CONFIDENTIAL</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 8 FAQ -->
+  <div class="slide theme-light" id="slide-8">
+    <div class="slide-inner flex-col">
+      <div class="eyebrow" style="color:var(--blue300);">Q&amp;A</div>
+      <h2 class="section-title mb-8">Security &amp; Rate Limiting FAQ</h2>
+      <p class="sub mb-28">Every objection. Answered before it&#39;s asked.</p>
+      <div class="divider mb-28"></div>
+      <div class="flex-col gap-16" style="flex:1;">
+
+        <div style="background:#fff;border-left:4px solid var(--blue300);border-radius:0 14px 14px 0;padding:18px 22px;border:1px solid var(--neutral300);border-left:4px solid var(--blue300);">
+          <div style="font-weight:700;font-size:14px;color:var(--navy);margin-bottom:6px;">Q &mdash; &ldquo;Won&#39;t my dashboard hit my Rate Limits and break?&rdquo;</div>
+          <div style="font-size:13px;color:#4b5563;line-height:1.65;">The safety reserve guarantees the script never consumes more than 80% of the bucket. Okta&#39;s own background processes have a guaranteed 20% floor at all times.</div>
+        </div>
+
+        <div style="background:#fff;border-left:4px solid var(--blue300);border-radius:0 14px 14px 0;padding:18px 22px;border:1px solid var(--neutral300);border-left:4px solid var(--blue300);">
+          <div style="font-weight:700;font-size:14px;color:var(--navy);margin-bottom:6px;">Q &mdash; &ldquo;What happens if the limit is already depleted when we start?&rdquo;</div>
+          <div style="font-size:13px;color:#4b5563;line-height:1.65;">The preview step reads <code style="background:#f0f4ff;padding:1px 5px;border-radius:4px;font-size:12px;">x-rate-limit-remaining</code> before execution begins and surfaces a red Critical badge if remaining capacity is below 25%. You can abort before a single page of data is pulled.</div>
+        </div>
+
+        <div style="background:#fff;border-left:4px solid var(--purple300);border-radius:0 14px 14px 0;padding:18px 22px;border:1px solid var(--neutral300);border-left:4px solid var(--purple300);">
+          <div style="font-weight:700;font-size:14px;color:var(--navy);margin-bottom:6px;">Q &mdash; &ldquo;Large orgs have thousands of users &mdash; won&#39;t scans take forever?&rdquo;</div>
+          <div style="font-size:13px;color:#4b5563;line-height:1.65;">The preview calculates and shows estimated time upfront, including any pause cycles. The incremental scan pattern means after the first full scan, subsequent runs only touch new users and refresh known admins &mdash; a fraction of the original call count.</div>
+        </div>
+
+        <div style="background:#fff;border-left:4px solid var(--purple300);border-radius:0 14px 14px 0;padding:18px 22px;border:1px solid var(--neutral300);border-left:4px solid var(--purple300);">
+          <div style="font-weight:700;font-size:14px;color:var(--navy);margin-bottom:6px;">Q &mdash; &ldquo;What if the API is flaky mid-run?&rdquo;</div>
+          <div style="font-size:13px;color:#4b5563;line-height:1.65;">The retry loop with exponential backoff handles transient 5xx errors automatically without consuming additional rate limit budget unnecessarily, since failed retries are spaced out.</div>
+        </div>
+
+        <div style="background:#fff;border-left:4px solid var(--orange300);border-radius:0 14px 14px 0;padding:18px 22px;border:1px solid var(--neutral300);border-left:4px solid var(--orange300);">
+          <div style="font-weight:700;font-size:14px;color:var(--navy);margin-bottom:6px;">Q &mdash; &ldquo;Multiple team members hitting the same org will compound the problem.&rdquo;</div>
+          <div style="font-size:13px;color:#4b5563;line-height:1.65;">We can add a shared cache layer (Redis or a database instead of the local JSON files) with a distributed lock on scan initiation to close this gap.</div>
+        </div>
+
+      </div>
+    </div>
+        <div class="slide-footer">
+      <span>&#169; Okta, Inc. and/or its affiliates. For Okta internal use only.</span>
+      <span>DATA CLASSIFICATION: OKTA, INC. CONFIDENTIAL</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 9 LEADERBOARD -->
+  <div class="slide theme-light" id="slide-9">
+    <div class="slide-inner flex-col">
+      <div class="eyebrow" style="color:var(--blue300);">Community Engagement</div>
+      <h2 class="section-title mb-8">Leaderboard &ndash; Encouraging User Engagement</h2>
+      <p class="sub mb-20">Gamification that drives real contributions. Top contributors win Okta swag every month.</p>
+      <div class="divider mb-20"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;flex:1;align-items:start;">
+
+        <!-- LEFT -->
+        <div class="flex-col gap-14">
+          <!-- Dark mockup -->
+          <div style="background:#0A0F3C;border-radius:18px;padding:20px;color:#fff;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span style="font-size:13px;font-weight:700;">&#127942; May 2026 Swag Award</span>
+              <span style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);font-size:10px;padding:3px 10px;border-radius:100px;">&#128197; 17 days remaining</span>
+            </div>
+            <div style="font-size:10px;color:rgba(255,255,255,0.45);margin-bottom:14px;">Top 3 contributors each month win an Okta swag package &mdash; winners announced on the 1st.</div>
+            <!-- Podium -->
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;">
+              <div style="background:rgba(255,255,255,0.07);border-radius:10px;padding:12px;">
+                <div style="font-size:9px;font-weight:700;color:#F59E0B;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">&#129351; 1st Place</div>
+                <div style="font-size:11px;font-weight:700;color:#fff;margin-bottom:6px;">Premium Swag Package</div>
+                <div style="font-size:10px;color:rgba(255,255,255,0.55);line-height:1.7;">&#129503; Okta Hoodie<br>&#128085; Okta T-Shirt<br>&#127890; Premium Backpack<br>&#127873; Bonus Surprise</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.07);border-radius:10px;padding:12px;">
+                <div style="font-size:9px;font-weight:700;color:#94a3b8;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">&#129352; 2nd Place</div>
+                <div style="font-size:11px;font-weight:700;color:#fff;margin-bottom:6px;">Standard Swag Package</div>
+                <div style="font-size:10px;color:rgba(255,255,255,0.55);line-height:1.7;">&#128085; Okta T-Shirt<br>&#129132; Okta Cap<br>&#128211; Branded Notebook<br>&#10024; Sticker Pack</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.07);border-radius:10px;padding:12px;">
+                <div style="font-size:9px;font-weight:700;color:#cd7f32;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;">&#129353; 3rd Place</div>
+                <div style="font-size:11px;font-weight:700;color:#fff;margin-bottom:6px;">Starter Swag Package</div>
+                <div style="font-size:10px;color:rgba(255,255,255,0.55);line-height:1.7;">&#128085; Okta T-Shirt<br>&#127912; Sticker Pack<br>&#128211; Okta Notebook</div>
+              </div>
+            </div>
+            <!-- Top contenders -->
+            <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:8px;">This Month&#39;s Top Contenders</div>
+            <div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.08);">
+              <div style="width:26px;height:26px;border-radius:50%;background:#8B5CF6;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;flex-shrink:0;">SC</div>
+              <div style="font-size:11px;font-weight:500;color:rgba(255,255,255,0.8);flex:1;">@sarah.chen &middot; TechCorp</div>
+              <span style="font-size:11px;font-weight:700;color:#F59E0B;">1,560 credits</span>
+              <span style="background:rgba(245,158,11,0.2);color:#F59E0B;font-size:9px;font-weight:700;padding:2px 8px;border-radius:100px;">Leading</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.08);">
+              <div style="width:26px;height:26px;border-radius:50%;background:#3B82F6;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;flex-shrink:0;">MT</div>
+              <div style="font-size:11px;font-weight:500;color:rgba(255,255,255,0.8);flex:1;">@mike.torres &middot; FinServ Inc</div>
+              <span style="font-size:11px;font-weight:700;color:#fff;">1,098 credits</span>
+              <span style="font-size:9px;color:rgba(255,255,255,0.35);">+462 to 1st</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:7px 0;">
+              <div style="width:26px;height:26px;border-radius:50%;background:#F97316;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;flex-shrink:0;">AR</div>
+              <div style="font-size:11px;font-weight:500;color:rgba(255,255,255,0.8);flex:1;">@alex.rodriguez &middot; Healthcare Systems</div>
+              <span style="font-size:11px;font-weight:700;color:#fff;">830 credits</span>
+              <span style="font-size:9px;color:rgba(255,255,255,0.35);">+730 to 1st</span>
+            </div>
+          </div>
+          <!-- Profile cards -->
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+            <div style="background:#fff;border:1px solid var(--neutral300);border-radius:12px;padding:14px;text-align:center;">
+              <div style="width:38px;height:38px;border-radius:50%;background:#3B82F6;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;margin:0 auto 6px;">MT</div>
+              <div style="font-size:11px;font-weight:700;color:var(--navy);">@mike.torres</div>
+              <div style="font-size:9px;color:#6b7280;margin-bottom:6px;">FinServ Inc</div>
+              <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--blue300);">4,577</div>
+              <div style="font-size:7.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#9ca3af;margin-bottom:6px;">Credits</div>
+              <span style="background:#e8f0ff;color:var(--blue300);font-size:9px;font-weight:700;padding:2px 8px;border-radius:100px;">Champion</span>
+              <div style="font-size:9px;color:#9ca3af;margin-top:8px;">2 reports &middot; 612 installs &middot; 31 comments</div>
+            </div>
+            <div style="background:#fff;border:2px solid #F59E0B;border-radius:12px;padding:14px;text-align:center;">
+              <div style="width:38px;height:38px;border-radius:50%;background:#8B5CF6;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;margin:0 auto 6px;">SC</div>
+              <div style="font-size:11px;font-weight:700;color:var(--navy);">@sarah.chen</div>
+              <div style="font-size:9px;color:#6b7280;margin-bottom:6px;">TechCorp</div>
+              <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#F59E0B;">7,038</div>
+              <div style="font-size:7.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#9ca3af;margin-bottom:6px;">Credits</div>
+              <span style="background:#FEF9C3;color:#92400E;font-size:9px;font-weight:700;padding:2px 8px;border-radius:100px;">&#129351; Legend</span>
+              <div style="font-size:9px;color:#9ca3af;margin-top:8px;">3 reports &middot; 847 installs &middot; 42 comments</div>
+            </div>
+            <div style="background:#fff;border:1px solid var(--neutral300);border-radius:12px;padding:14px;text-align:center;">
+              <div style="width:38px;height:38px;border-radius:50%;background:#F97316;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;margin:0 auto 6px;">AR</div>
+              <div style="font-size:11px;font-weight:700;color:var(--navy);">@alex.rodriguez</div>
+              <div style="font-size:9px;color:#6b7280;margin-bottom:6px;">Healthcare Systems</div>
+              <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--blue300);">3,154</div>
+              <div style="font-size:7.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#9ca3af;margin-bottom:6px;">Credits</div>
+              <span style="background:#e8f0ff;color:var(--blue300);font-size:9px;font-weight:700;padding:2px 8px;border-radius:100px;">Champion</span>
+              <div style="font-size:9px;color:#9ca3af;margin-top:8px;">2 reports &middot; 389 installs &middot; 27 comments</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="flex-col gap-16">
+          <!-- Credits earned -->
+          <div style="background:#fff;border:1px solid var(--neutral300);border-radius:18px;padding:22px;">
+            <div style="font-weight:700;font-size:14px;color:var(--navy);margin-bottom:14px;">&#9889; How Credits Are Earned</div>
+            <div class="credit-row"><span style="font-size:13px;color:#374151;">&#128230; Publish a report</span><span class="credit-pill" style="background:var(--blue300);">+100</span></div>
+            <div class="credit-row"><span style="font-size:13px;color:#374151;">&#128100; Per install your report gets</span><span class="credit-pill" style="background:var(--blue300);">+5</span></div>
+            <div class="credit-row"><span style="font-size:13px;color:#374151;">&#9650; Per upvote your report gets</span><span class="credit-pill" style="background:var(--purple300);">+10</span></div>
+            <div class="credit-row"><span style="font-size:13px;color:#374151;">&#128172; Write a comment</span><span class="credit-pill" style="background:var(--blue300);">+5</span></div>
+            <div class="credit-row"><span style="font-size:13px;color:#374151;">&#128172; Receive a comment on your report</span><span class="credit-pill" style="background:#6b7280;">+3</span></div>
+            <div class="credit-row"><span style="font-size:13px;color:#374151;">&#11088; Okta Featured Pick bonus</span><span class="credit-pill" style="background:var(--orange300);">+500</span></div>
+            <div class="credit-row" style="border-bottom:none;"><span style="font-size:13px;color:#374151;">&#128640; First report published</span><span class="credit-pill" style="background:#16a34a;">+50</span></div>
+          </div>
+          <!-- Tiers -->
+          <div style="background:#fff;border:1px solid var(--neutral300);border-radius:18px;padding:22px;">
+            <div style="font-weight:700;font-size:14px;color:var(--navy);margin-bottom:12px;">&#127942; Tiers</div>
+            <div class="tier-row" style="background:#FEF9C3;"><span style="font-size:13px;font-weight:700;color:#92400E;">&#129351; Legend</span><span style="font-size:12px;color:#92400E;">5,000+ credits</span></div>
+            <div class="tier-row" style="background:#F1F5F9;"><span style="font-size:13px;font-weight:700;color:#475569;">&#127864; Champion</span><span style="font-size:12px;color:#6b7280;">2,500 &ndash; 4,999</span></div>
+            <div class="tier-row" style="background:#FFF7ED;"><span style="font-size:13px;font-weight:700;color:#C2410C;">&#128293; Expert</span><span style="font-size:12px;color:#9a3412;">1,000 &ndash; 2,499</span></div>
+            <div class="tier-row" style="background:#EFF6FF;"><span style="font-size:13px;font-weight:700;color:#1D4ED8;">&#128736; Builder</span><span style="font-size:12px;color:#2563eb;">500 &ndash; 999</span></div>
+            <div class="tier-row" style="background:#F0FDF4;"><span style="font-size:13px;font-weight:700;color:#15803D;">&#127807; Contributor</span><span style="font-size:12px;color:#16a34a;">100 &ndash; 499</span></div>
+            <div class="tier-row" style="background:#F9FAFB;"><span style="font-size:13px;font-weight:700;color:#6B7280;">&#127758; Newcomer</span><span style="font-size:12px;color:#9ca3af;">0 &ndash; 99</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+        <div class="slide-footer">
+      <span>&#169; Okta, Inc. and/or its affiliates. For Okta internal use only.</span>
+      <span>DATA CLASSIFICATION: OKTA, INC. CONFIDENTIAL</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 10 REPORT BUILDER -->
+  <div class="slide theme-white" id="slide-10">
+    <div class="slide-inner flex-col">
+      <div class="eyebrow" style="color:var(--blue300);">Zero Code</div>
+      <h2 class="section-title mb-8">Report Builder &ndash; No Code, Full Stack React Native Reports</h2>
+      <p class="sub mb-20">Point. Click. Describe. Publish. No developer required.</p>
+      <div class="divider mb-20"></div>
+      <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:32px;flex:1;align-items:stretch;">
+
+        <!-- LEFT -->
+        <div class="flex-col gap-16">
+          <div>
+            <div style="font-size:11px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Report Icon</div>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:6px;">
+              <div class="icon-tile"><span class="ico">&#128274;</span><span class="lbl">Security</span></div>
+              <div class="icon-tile"><span class="ico">&#128273;</span><span class="lbl">Auth</span></div>
+              <div class="icon-tile"><span class="ico">&#128101;</span><span class="lbl">Users</span></div>
+              <div class="icon-tile sel"><span class="ico">&#128202;</span><span class="lbl">Analytics</span></div>
+              <div class="icon-tile"><span class="ico">&#128737;</span><span class="lbl">Shield</span></div>
+              <div class="icon-tile"><span class="ico">&#128269;</span><span class="lbl">Investigate</span></div>
+              <div class="icon-tile"><span class="ico">&#9888;</span><span class="lbl">Alerts</span></div>
+              <div class="icon-tile"><span class="ico">&#129504;</span><span class="lbl">Agentic</span></div>
+              <div class="icon-tile"><span class="ico">&#9889;</span><span class="lbl">Perf</span></div>
+              <div class="icon-tile"><span class="ico">&#9881;</span><span class="lbl">Config</span></div>
+            </div>
+            <div style="font-size:10px;color:#9ca3af;font-style:italic;">Shown on the marketplace card and in the dashboard tab.</div>
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Report Type</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="rtype sel">
+                <div style="font-size:20px;margin-bottom:6px;">&#128196;</div>
+                <div style="font-size:12px;font-weight:700;color:var(--blue300);">Single Report</div>
+                <div style="font-size:10px;color:rgba(1,49,255,0.7);margin-top:3px;">One focused view with a chart &amp; optional table</div>
+              </div>
+              <div class="rtype unsel">
+                <div style="font-size:20px;margin-bottom:6px;">&#128193;</div>
+                <div style="font-size:12px;font-weight:700;color:#374151;">Dashboard</div>
+                <div style="font-size:10px;color:#9ca3af;margin-top:3px;">Multiple panels in one view &mdash; tabs or grid layout</div>
+              </div>
+            </div>
+          </div>
+          <!-- Preview -->
+          <div style="background:#0A0F3C;border-radius:12px;overflow:hidden;flex:1;">
+            <div style="background:#16a34a;padding:7px 12px;font-size:10px;color:#fff;font-weight:600;">&#9679; Live Data &mdash; integrator-9079283.okta.com/</div>
+            <div style="background:#d97706;padding:5px 12px;font-size:9.5px;color:#fff;">&#9888; PREVIEW &mdash; Simulated data only. Real data loads after installation.</div>
+            <div style="padding:12px;">
+              <div style="font-size:11px;font-weight:700;color:#fff;margin-bottom:4px;">&#128274; ThreatInsight Dashboard</div>
+              <div style="font-size:9.5px;color:rgba(255,255,255,0.45);margin-bottom:10px;">Real-time security event monitoring</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <div style="background:rgba(255,255,255,0.06);border-radius:6px;padding:8px;text-align:center;"><div style="font-size:16px;font-weight:700;color:#fff;">8,021</div><div style="font-size:9px;color:rgba(255,255,255,0.4);">Total Events</div></div>
+                <div style="background:rgba(255,255,255,0.06);border-radius:6px;padding:8px;text-align:center;"><div style="font-size:16px;font-weight:700;color:#ef4444;">913</div><div style="font-size:9px;color:rgba(255,255,255,0.4);">Failed Logins</div></div>
+                <div style="background:rgba(255,255,255,0.06);border-radius:6px;padding:8px;text-align:center;"><div style="font-size:16px;font-weight:700;color:#f97316;">4,232</div><div style="font-size:9px;color:rgba(255,255,255,0.4);">Lockouts</div></div>
+                <div style="background:rgba(255,255,255,0.06);border-radius:6px;padding:8px;text-align:center;"><div style="font-size:16px;font-weight:700;color:#f59e0b;">5,310</div><div style="font-size:9px;color:rgba(255,255,255,0.4);">Brute Force IPs</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: AI Builder panel -->
+        <div style="background:#FAFBFF;border:1px solid #d0dcff;border-radius:20px;padding:24px;display:flex;flex-direction:column;overflow:hidden;">
+          <div style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:4px;">&#10024; Build Your Report with AI</div>
+          <div style="font-size:11.5px;color:#6b7280;margin-bottom:16px;line-height:1.5;">Describe what you want to see. AI will select and configure the right components &mdash; stat cards, charts, tables, and action buttons.</div>
+
+          <div style="font-size:10px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;">Claude API Key</div>
+          <div style="background:#fff;border:1px solid #e5e7eb;border-radius:7px;padding:9px 13px;display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-size:12px;color:#9ca3af;font-family:monospace;">&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;&#9679;</span>
+            <span style="font-size:11px;font-weight:700;color:#16a34a;">&#10003; Saved</span>
+          </div>
+          <div style="font-size:9.5px;color:#9ca3af;margin-bottom:14px;">Your key is saved locally in the browser and never sent anywhere except the Claude API.</div>
+
+          <div style="background:#fff;border:1px solid #e5e7eb;border-radius:7px;padding:11px;font-size:12px;color:#374151;line-height:1.6;min-height:68px;margin-bottom:14px;">...and attempts count, by a live events feed of the most recent security, and user/account-lock events showing event type, severity, actor, and time.</div>
+
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:18px;">
+            <button style="background:var(--blue300);color:#fff;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;padding:9px 18px;border-radius:7px;border:none;cursor:default;">&#10024; Generate with AI</button>
+            <span style="background:#dcfce7;color:#15803d;font-size:11px;font-weight:700;padding:5px 12px;border-radius:100px;">&#9889; 6 components generated</span>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#6b7280;">Report Components (6)</span>
+            <button style="font-size:10px;color:var(--blue300);border:1px solid var(--blue300);border-radius:5px;padding:3px 9px;background:#fff;cursor:default;">+ Add Component</button>
+          </div>
+
+          <div class="flex-col" style="gap:5px;overflow:hidden;flex:1;">
+            <div class="comp-row">
+              <div class="comp-icon" style="background:#f0f4ff;color:var(--blue300);">&#9203;</div>
+              <div style="flex:1;min-width:0;"><div style="font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;">Time Filter</div><div style="font-size:12px;font-weight:600;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Time Filter</div></div>
+              <span style="color:#9ca3af;font-size:14px;cursor:default;">&#215;</span>
+            </div>
+            <div class="comp-row">
+              <div class="comp-icon" style="background:#e8f0ff;color:var(--blue300);">&#128202;</div>
+              <div style="flex:1;min-width:0;"><div style="font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;">Stat Row</div><div style="font-size:12px;font-weight:600;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Security Threat Overview</div><div style="font-size:9.5px;color:#9ca3af;">/api/v1/logs</div></div>
+              <span style="color:#9ca3af;font-size:14px;cursor:default;">&#215;</span>
+            </div>
+            <div class="comp-row">
+              <div class="comp-icon" style="background:#f5e8ff;color:var(--purple300);">&#128200;</div>
+              <div style="flex:1;min-width:0;"><div style="font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;">Bar Chart</div><div style="font-size:12px;font-weight:600;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Security Events by Category</div><div style="font-size:9.5px;color:#9ca3af;">/api/v1/logs &middot; group by eventType</div></div>
+              <span style="color:#9ca3af;font-size:14px;cursor:default;">&#215;</span>
+            </div>
+            <div class="comp-row">
+              <div class="comp-icon" style="background:#fff3e8;color:var(--orange300);">&#9889;</div>
+              <div style="flex:1;min-width:0;"><div style="font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;">Action Table</div><div style="font-size:12px;font-weight:600;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">IPs with Multiple Failed Login Attempts (Last 30 Days)</div><div style="font-size:9.5px;color:#9ca3af;">/api/v1/logs &middot; Block IP Address</div></div>
+              <span style="color:#9ca3af;font-size:14px;cursor:default;">&#215;</span>
+            </div>
+            <div class="comp-row">
+              <div class="comp-icon" style="background:#f0fdf4;color:#16a34a;">&#128269;</div>
+              <div style="flex:1;min-width:0;"><div style="font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;">Filterable Table</div><div style="font-size:12px;font-weight:600;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Users with Most Failed Login Attempts</div><div style="font-size:9.5px;color:#9ca3af;">/api/v1/logs</div></div>
+              <span style="color:#9ca3af;font-size:14px;cursor:default;">&#215;</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+        <div class="slide-footer">
+      <span>&#169; Okta, Inc. and/or its affiliates. For Okta internal use only.</span>
+      <span>DATA CLASSIFICATION: OKTA, INC. CONFIDENTIAL</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 11 AUTOMATED REVIEW -->
+  <div class="slide theme-light" id="slide-11">
+    <div class="slide-inner flex-col">
+      <div class="eyebrow" style="color:var(--blue300);">Community Trust</div>
+      <h2 class="section-title mb-8">Automated and Human in the Loop Review</h2>
+      <p class="sub mb-20">Every community report passes AI security review and expert human validation before going live.</p>
+      <div class="divider mb-20"></div>
+      <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:28px;flex:1;align-items:start;">
+
+        <!-- LEFT: Submission card -->
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:20px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,0.06);">
+          <div style="display:flex;align-items:flex-start;gap:13px;margin-bottom:16px;">
+            <div style="width:40px;height:40px;background:#f0fdf4;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">&#128274;</div>
+            <div>
+              <div style="font-size:15px;font-weight:700;color:var(--navy);margin-bottom:3px;">ThreatInsight Dashboard</div>
+              <div style="font-size:11.5px;color:#6b7280;line-height:1.5;">Real-time security event monitoring &mdash; brute force detection, failed login analysis, top attacking IPs with one-click blocking, and a live threat event feed.</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;">
+            <span style="background:#f0f4ff;color:var(--blue300);border:1px solid #c5d3ff;font-size:10px;padding:3px 9px;border-radius:100px;font-weight:600;">@Bkaplan75</span>
+            <span style="background:#f9fafb;color:#6b7280;border:1px solid #e5e7eb;font-size:10px;padding:3px 9px;border-radius:100px;">Submitted May 11, 2026</span>
+            <span style="background:#f9fafb;color:#6b7280;border:1px solid #e5e7eb;font-size:10px;padding:3px 9px;border-radius:100px;">&#128196; Report</span>
+            <span style="background:#f0fdf4;color:#15803d;border:1px solid #86efac;font-size:10px;padding:3px 9px;border-radius:100px;">&#128279; View PR</span>
+          </div>
+          <div style="height:1px;background:#f0f0f0;margin-bottom:14px;"></div>
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--blue300);margin-bottom:8px;">&#9679; Required Scopes</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:16px;">
+            <span class="scope-tag">&#128273; okta.logs.read</span>
+            <span class="scope-tag">&#128273; okta.users.read</span>
+            <span class="scope-tag">&#128273; okta.groups.read</span>
+            <span class="scope-tag">&#128273; okta.networkZones.read</span>
+            <span class="scope-tag">&#128273; okta.policies.read</span>
+          </div>
+          <div style="height:1px;background:#f0f0f0;margin-bottom:14px;"></div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+            <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--blue300);">&#9679; AI Security Review &mdash;</span>
+            <span style="background:#16a34a;color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:100px;">PASSED</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div style="font-size:11px;color:#9ca3af;"><span style="font-weight:700;color:#6b7280;">BLOCKING:</span> &mdash; none</div>
+            <div style="font-size:11px;color:#9ca3af;"><span style="font-weight:700;color:#6b7280;">WARNING:</span> &mdash; none</div>
+            <div style="font-size:11px;color:#9ca3af;"><span style="font-weight:700;color:#6b7280;">INFO:</span> &mdash; none</div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Checklist -->
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:20px;padding:24px;overflow-y:auto;max-height:100%;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--navy);">Human Review Checklist</span>
+            <span style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#16a34a;">18/18</span>
+          </div>
+          <div style="height:4px;background:#dcfce7;border-radius:2px;margin-bottom:16px;position:relative;">
+            <div style="position:absolute;left:0;top:0;height:100%;width:100%;background:#16a34a;border-radius:2px;"></div>
+          </div>
+
+          <div class="check-section">Before You Start</div>
+          <div class="check-item"><span class="check-ico">&#9989;</span><span>Pull the PR branch locally and run the report in a dev environment</span></div>
+          <div class="check-item"><span class="check-ico">&#9989;</span><span>Confirm the automated review passed (check review-result.json artifact)</span></div>
+
+          <div class="check-section">Functional Review</div>
+          <div class="check-item"><span class="check-ico">&#9989;</span><span>The report loads without errors against a real Okta org</span></div>
+          <div class="check-item"><span class="check-ico">&#9989;</span><span>Loading and error states display correctly</span></div>
+          <div class="check-item"><span class="check-ico">&#9989;</span><span>Filters, time ranges, and interactive elements work as described in the README</span></div>
+          <div class="check-item"><span class="check-ico">&#9989;</span><span>No console errors in the browser during normal use</span></div>
+
+          <div class="check-section">Security Review (Human Layer)</div>
+          <div class="check-item"><span class="check-ico">&#9989;</span><span>No network calls in DevTools to non-localhost origins (other than Okta auth)</span></div>
+          <div class="check-item"><span class="check-ico">&#9989;</span><span>No sensitive data visible in the DOM or browser storage</span></div>
+          <div class="check-item"><span class="check-ico">&#9989;</span><span>User-triggered actions (suspend, export, etc.) have confirmation steps</span></div>
+          <div class="check-item"><span class="check-ico">&#9989;</span><span>manifest.json requiredScopes reflect minimum necessary privileges</span></div>
+
+          <div class="check-section">API Rate Limit Review</div>
+          <div class="check-item"><span class="check-ico">&#9989;</span><span>No setInterval polling loop with interval shorter than 5 seconds</span></div>
+          <div class="check-item"><span class="check-ico">&#9989;</span><span>Search inputs and filter controls are debounced (min 300ms)</span></div>
+          <div class="check-item"><span class="check-ico">&#9989;</span><span>Refresh/auto-refresh not triggered more than once per 5 seconds</span></div>
+          <div class="check-item"><span class="check-ico">&#9989;</span><span>In-flight requests cancelled with AbortController on unmount</span></div>
+
+          <div class="check-section">UX &amp; Documentation</div>
+          <div class="check-item"><span class="check-ico">&#9989;</span><span>Matches Okta visual language (cards, badges, table patterns from SDK)</span></div>
+          <div class="check-item"><span class="check-ico">&#9989;</span><span>Mobile/narrow viewport: report is at minimum readable</span></div>
+          <div class="check-item"><span class="check-ico">&#9989;</span><span>README includes description, screenshot, and required setup steps</span></div>
+          <div class="check-item"><span class="check-ico">&#9989;</span><span>manifest.json is complete and accurate</span></div>
+        </div>
+
+      </div>
+    </div>
+        <div class="slide-footer">
+      <span>&#169; Okta, Inc. and/or its affiliates. For Okta internal use only.</span>
+      <span>DATA CLASSIFICATION: OKTA, INC. CONFIDENTIAL</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 12 FULL STACK ACTIONABLE REPORTS -->
+  <div class="slide theme-light" id="slide-12">
+    <div class="slide-inner flex-col">
+      <div class="eyebrow" style="color:var(--blue300);">In Action</div>
+      <h2 class="section-title mb-8">Full Stack Actionable React Native Reports</h2>
+      <p class="sub mb-20">Pre-built insights from the people who&#39;ve already solved your problem.</p>
+      <div class="divider mb-20"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;flex:1;align-items:stretch;">
+
+        <!-- LEFT: ThreatInsight Dashboard -->
+        <div style="background:#1a1f3c;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.2);">
+          <div style="background:#16a34a;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:11px;color:#fff;font-weight:600;">&#9679; Live Data &mdash; integrator-9079283.okta.com/</span>
+            <div style="display:flex;gap:6px;">
+              <span style="font-size:10px;color:rgba(255,255,255,0.6);background:rgba(255,255,255,0.1);padding:2px 8px;border-radius:4px;">1d</span>
+              <span style="font-size:10px;color:rgba(255,255,255,0.6);background:rgba(255,255,255,0.1);padding:2px 8px;border-radius:4px;">7d</span>
+              <span style="font-size:10px;color:rgba(255,255,255,0.6);background:rgba(255,255,255,0.1);padding:2px 8px;border-radius:4px;">30d</span>
+              <span style="font-size:10px;color:#fff;background:rgba(255,255,255,0.25);padding:2px 8px;border-radius:4px;font-weight:700;">90d</span>
+            </div>
+          </div>
+          <div style="background:#fff;padding:18px;">
+            <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;">
+              <span style="font-size:18px;">&#128274;</span>
+              <div>
+                <div style="font-size:13px;font-weight:700;color:var(--navy);">ThreatInsight Dashboard</div>
+                <div style="font-size:11px;color:#6b7280;line-height:1.5;">Real-time threat detection &mdash; brute force, credential stuffing, impossible travel, and one-click IP blocking. &middot; <strong>251 events analyzed</strong></div>
+              </div>
+              <span style="margin-left:auto;background:#f0f4ff;color:var(--blue300);font-size:9px;font-weight:700;padding:2px 8px;border-radius:100px;flex-shrink:0;">Export: &#8595; PDF | &#8595; CSV</span>
+            </div>
+            <div style="display:flex;gap:8px;margin-bottom:14px;">
+              <span style="font-size:11px;font-weight:700;color:#fff;background:var(--blue300);padding:4px 12px;border-radius:6px;">1 Hour</span>
+              <span style="font-size:11px;color:#6b7280;background:#f9fafb;border:1px solid #e5e7eb;padding:4px 12px;border-radius:6px;">1 Day</span>
+              <span style="font-size:11px;color:#6b7280;background:#f9fafb;border:1px solid #e5e7eb;padding:4px 12px;border-radius:6px;">7 Days</span>
+            </div>
+            <!-- Critical Risk -->
+            <div style="background:#fff1f2;border:1px solid #fecdd3;border-radius:12px;padding:14px;margin-bottom:14px;display:flex;align-items:center;gap:24px;">
+              <div>
+                <div style="font-family:'Playfair Display',serif;font-size:48px;font-weight:700;color:#dc2626;line-height:1;">75</div>
+                <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#dc2626;">Critical Risk</div>
+                <div style="font-size:10px;color:#9ca3af;">Overall Security Risk Score / 100</div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;">
+                <div style="text-align:center;padding:8px;background:#fff;border-radius:8px;border:1px solid #fecdd3;"><div style="font-size:16px;font-weight:700;color:#dc2626;">1</div><div style="font-size:9px;color:#9ca3af;text-transform:uppercase;">Critical</div></div>
+                <div style="text-align:center;padding:8px;background:#fff;border-radius:8px;border:1px solid #e5e7eb;"><div style="font-size:16px;font-weight:700;color:#9ca3af;">0</div><div style="font-size:9px;color:#9ca3af;text-transform:uppercase;">High</div></div>
+                <div style="text-align:center;padding:8px;background:#fff;border-radius:8px;border:1px solid #fed7aa;"><div style="font-size:16px;font-weight:700;color:#f97316;">4</div><div style="font-size:9px;color:#9ca3af;text-transform:uppercase;">Medium</div></div>
+                <div style="text-align:center;padding:8px;background:#fff;border-radius:8px;border:1px solid #e5e7eb;"><div style="font-size:16px;font-weight:700;color:#9ca3af;">0</div><div style="font-size:9px;color:#9ca3af;text-transform:uppercase;">Low</div></div>
+              </div>
+            </div>
+            <!-- Key metrics -->
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;margin-bottom:8px;">Key Metrics &#9679; Live</div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+              <div style="background:#f9fafb;border-radius:9px;padding:10px;text-align:center;border:1px solid #f0f0f0;"><div style="font-size:9px;color:#9ca3af;margin-bottom:3px;">Failed Logins</div><div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:#f97316;">4</div></div>
+              <div style="background:#f9fafb;border-radius:9px;padding:10px;text-align:center;border:1px solid #f0f0f0;"><div style="font-size:9px;color:#9ca3af;margin-bottom:3px;">Brute Force IPs</div><div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:#dc2626;">2</div></div>
+              <div style="background:#f9fafb;border-radius:9px;padding:10px;text-align:center;border:1px solid #f0f0f0;"><div style="font-size:9px;color:#9ca3af;margin-bottom:3px;">Critical Events</div><div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:#dc2626;">1</div></div>
+              <div style="background:#f9fafb;border-radius:9px;padding:10px;text-align:center;border:1px solid #f0f0f0;"><div style="font-size:9px;color:#9ca3af;margin-bottom:3px;">Targeted Users</div><div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:#dc2626;">2</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="flex-col gap-16">
+          <!-- Brute Force IPs table -->
+          <div style="background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:18px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+              <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--navy);">&#128269; Brute Force IPs &mdash; All Time (2)</span>
+              <span style="background:#dcfce7;color:#16a34a;font-size:10px;font-weight:700;padding:3px 10px;border-radius:100px;">&#9679; LIVE</span>
+            </div>
+            <table style="width:100%;border-collapse:collapse;">
+              <thead>
+                <tr style="background:#f9fafb;border-bottom:1px solid #e5e7eb;">
+                  <th style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#9ca3af;padding:7px 10px;text-align:left;">IP</th>
+                  <th style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#9ca3af;padding:7px 10px;text-align:left;">Country</th>
+                  <th style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#9ca3af;padding:7px 10px;text-align:center;">Failures</th>
+                  <th style="padding:7px 10px;"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="border-bottom:1px solid #f3f4f6;">
+                  <td style="padding:10px;font-size:13px;color:var(--navy);font-weight:500;font-family:monospace;">130.41.14.23</td>
+                  <td style="padding:10px;font-size:13px;color:#6b7280;">United States</td>
+                  <td style="padding:10px;font-size:14px;font-weight:700;color:#dc2626;text-align:center;">2</td>
+                  <td style="padding:10px;"><button style="background:#fee2e2;color:#dc2626;border:1px solid #fecaca;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;padding:5px 13px;cursor:default;">&#128683; Block</button></td>
+                </tr>
+                <tr>
+                  <td style="padding:10px;font-size:13px;color:var(--navy);font-weight:500;font-family:monospace;">134.238.185.121</td>
+                  <td style="padding:10px;font-size:13px;color:#6b7280;">United States</td>
+                  <td style="padding:10px;font-size:14px;font-weight:700;color:#dc2626;text-align:center;">2</td>
+                  <td style="padding:10px;"><button style="background:#fee2e2;color:#dc2626;border:1px solid #fecaca;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;padding:5px 13px;cursor:default;">&#128683; Block</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Block IP dialog -->
+          <div style="background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:22px;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+              <div style="width:34px;height:34px;border-radius:50%;background:#fee2e2;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">&#128683;</div>
+              <div>
+                <div style="font-size:14px;font-weight:700;color:var(--navy);">Block IP Address</div>
+                <div style="font-size:11px;color:#6b7280;">130.41.14.23 &middot; United States</div>
+              </div>
+            </div>
+            <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:12px;margin-bottom:14px;">
+              <div style="font-size:12px;color:#dc2626;line-height:1.55;">This will create a Network Zone blocklist entry. The IP will be blocked from all Okta authentication immediately.</div>
+            </div>
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#6b7280;margin-bottom:5px;">Zone Name</div>
+            <div style="background:#fff;border:1px solid #e5e7eb;border-radius:6px;padding:8px 12px;font-size:13px;color:#374151;margin-bottom:14px;">Threat Intelligence Block</div>
+            <div style="display:flex;justify-content:flex-end;gap:10px;">
+              <button style="background:#fff;border:1px solid #e5e7eb;color:#374151;font-family:'DM Sans',sans-serif;font-size:12px;padding:8px 16px;border-radius:6px;cursor:default;">Cancel</button>
+              <button style="background:#dc2626;color:#fff;border:none;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;padding:8px 18px;border-radius:6px;cursor:default;">&#128683; Block IP</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+        <div class="slide-footer">
+      <span>&#169; Okta, Inc. and/or its affiliates. For Okta internal use only.</span>
+      <span>DATA CLASSIFICATION: OKTA, INC. CONFIDENTIAL</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 13 THANK YOU -->
+  <div class="slide theme-gradient" id="slide-13">
+    <div class="slide-inner flex-col" style="justify-content:center;align-items:center;text-align:center;">
+      <svg class="okta-aura" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:48px;height:48px;">
+  <g opacity="0.9">
+    <rect x="47" y="2" width="6" height="18" rx="3" fill="white"/>
+    <rect x="47" y="80" width="6" height="18" rx="3" fill="white"/>
+    <rect x="2" y="47" width="18" height="6" rx="3" fill="white"/>
+    <rect x="80" y="47" width="18" height="6" rx="3" fill="white"/>
+    <rect x="18.5" y="10" width="6" height="18" rx="3" fill="white" transform="rotate(-45 18.5 10)"/>
+    <rect x="63" y="73" width="6" height="18" rx="3" fill="white" transform="rotate(-45 63 73)"/>
+    <rect x="10" y="63" width="6" height="18" rx="3" fill="white" transform="rotate(45 10 63)"/>
+    <rect x="73" y="18" width="6" height="18" rx="3" fill="white" transform="rotate(45 73 18)"/>
+  </g>
+</svg>
+      <h1 class="display mb-16" style="color:#fff;margin-top:28px;">Thank you!</h1>
+      <p style="font-size:20px;font-weight:300;color:rgba(255,255,255,0.7);margin-bottom:32px;">Okta InsightStudio &mdash; Browser-Native Community Analytics Hub</p>
+      <div style="width:360px;height:1px;background:rgba(255,255,255,0.2);margin-bottom:32px;"></div>
+      <div style="display:flex;gap:40px;justify-content:center;flex-wrap:wrap;margin-bottom:40px;">
+        <div style="text-align:center;">
+          <div style="font-size:15px;font-weight:700;color:#fff;">Brian Kaplan</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.5);">Sr. Customer Success Executive</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:15px;font-weight:700;color:#fff;">Bo Przybyla</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.5);">Sr. Customer Success Executive</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:15px;font-weight:700;color:#fff;">Charles Evanson</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.5);">Customer Success Executive</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:15px;font-weight:700;color:#fff;">Evan Williams</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.5);">Sr. Customer Success Manager</div>
+        </div>
+      </div>
+      <div class="tag tag-orange">Hackapalooza &mdash; May &#39;26</div>
+    </div>
+        <div class="slide-footer">
+      <span>&#169; Okta, Inc. and/or its affiliates. For Okta internal use only.</span>
+      <span>DATA CLASSIFICATION: OKTA, INC. CONFIDENTIAL</span>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- NAV BAR -->
+<div class="nav-bar">
+  <button onclick="prev()">&#8592; Prev</button>
+  <span class="slide-counter" id="counter">1 / 13</span>
+  <button onclick="next()">Next &#8594;</button>
+  <button class="pdf-btn" onclick="window.print()">&#8595; Print / PDF</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let current = 0;
+  function show(n) {
+    slides[current].classList.remove('active');
+    current = (n + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    document.getElementById('counter').textContent = (current+1) + ' / ' + slides.length;
+  }
+  function next() { show(current+1); }
+  function prev() { show(current-1); }
+  document.addEventListener('keydown', e => {
+    if (e.key==='ArrowRight'||e.key==='ArrowDown') next();
+    if (e.key==='ArrowLeft'||e.key==='ArrowUp') prev();
+  });
+</script>
+</body>
+</html>
